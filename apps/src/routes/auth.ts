@@ -23,8 +23,7 @@ return { access, refresh };
 
 fastify.post('/api/admin/token/refresh', async (req, reply) => {
 try{
-const token = (req.headers['authorization'] || '').replace('Bearer ', '') || '';
-const payload = fastify.jwt.verify(token) as any;
+const payload = await req.jwtVerify<{ sub: number, role: string, typ: string, iat: number, exp: number }>();
 if(payload?.typ !== 'refresh') throw new Error('not refresh');
 const access = signAccessToken(fastify, { sub: payload.sub, role: payload.role });
 return { access };
